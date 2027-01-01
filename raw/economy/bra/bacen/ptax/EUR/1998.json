@@ -1,0 +1,8 @@
+{
+  "series": "ptax",
+  "currency": "EUR",
+  "unit": "BRL per unit of the currency",
+  "entries": {
+    "1998-12-31": {"buy": 1.41254, "sell": 1.4161, "quotedAt": "1998-12-31 13:06:00"}
+  }
+}

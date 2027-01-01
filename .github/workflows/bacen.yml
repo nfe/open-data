@@ -1,0 +1,31 @@
+name: Banco Central daily data
+
+on:
+  schedule:
+    - cron: '17 17 * * *' # 14:17 in Brasília: the PTAX of the day closes at about 13:10
+  workflow_dispatch:
+
+concurrency: bacen
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: collect
+        run: python3 fetch_bacen.py
+        continue-on-error: true
+      - name: Commit what was collected
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add raw/economy/bra/bacen
+          git commit -m "Banco Central data of $(TZ=America/Sao_Paulo date +%F)"
+          git pull --rebase
+          git push
+      - name: Fail if a source failed
+        if: steps.collect.outcome == 'failure'
+        run: exit 1
